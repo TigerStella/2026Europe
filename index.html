@@ -754,15 +754,23 @@
   .cal-legend{font-size:10px;font-weight:600;color:var(--text-light);display:inline-flex;align-items:center;gap:5px;}
   .cal-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;}
   .cal-legend .c-mom{border:2px solid #E5484D;} .cal-legend .c-son{border:2px solid #3E9B57;} .cal-legend b{color:#E5484D;}
-  .cal-strip{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;-webkit-overflow-scrolling:touch;}
-  .cal-cell{position:relative;flex:0 0 auto;width:42px;height:52px;border-radius:9px;background:var(--ivory);border:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;}
+  .cal-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px;}
+  .cal-nav-btn{border:none;background:var(--ivory);color:var(--text-dark);width:30px;height:30px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .cal-nav-btn:disabled{opacity:.3;cursor:default;}
+  .cal-nav-ym{font-size:13px;font-weight:800;color:var(--text-dark);min-width:84px;text-align:center;}
+  .cal-wdrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px 2px 0;}
+  .cal-wd-h{text-align:center;font-size:10px;color:var(--text-light);font-weight:700;}
+  .cal-wd-h.sun{color:#E5484D;} .cal-wd-h.sat{color:#4C7DE0;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px 2px 8px;}
+  .cal-cell{position:relative;aspect-ratio:1/1;border-radius:9px;background:var(--ivory);border:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;}
   .cal-cell.has{background:#fff;}
-  .cal-wd{font-size:10px;color:var(--text-light);}
-  .cal-dnum{font-size:15px;font-weight:800;color:var(--text-dark);line-height:1.1;}
-  .cal-mk{position:absolute;width:34px;height:34px;top:9px;left:4px;pointer-events:none;}
+  .cal-cell.empty{background:transparent;border:none;cursor:default;}
+  .cal-dnum{font-size:14px;font-weight:800;color:var(--text-dark);line-height:1.1;margin-top:3px;}
+  .cal-mk{position:absolute;width:76%;height:76%;top:12%;left:12%;pointer-events:none;}
   .cal-mk.mom{border:2.5px solid #E5484D;border-radius:50%;transform:rotate(-8deg);}
   .cal-mk.son{border:2.5px solid #3E9B57;border-radius:50%;transform:rotate(6deg);}
-  .cal-mk.star{border:none;color:#E5484D;font-size:30px;line-height:34px;text-align:center;top:6px;left:5px;text-shadow:0 0 2px #fff;}
+  .cal-mk.star{border:none;color:#E5484D;font-size:1.6em;line-height:1;top:8%;left:8%;width:84%;height:84%;display:flex;align-items:center;justify-content:center;text-shadow:0 0 2px #fff;}
+  .cal-cnt{position:absolute;bottom:2px;right:3px;font-size:8px;font-weight:700;color:var(--dusk-coral);background:rgba(255,255,255,.85);border-radius:6px;padding:0 3px;}
   .postit-head{display:flex;align-items:center;gap:8px;cursor:pointer;}
   .postit-titleline{flex:1;font-weight:800;font-size:15px;color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .postit-titleline i{font-weight:500;color:var(--text-light);}
@@ -835,7 +843,6 @@
   .gcal-btn{margin-top:8px;width:100%;padding:9px;font-size:13.5px;}
   .tg-place{color:var(--slate);font-size:11px;}
   .tg-memo{display:block;color:var(--text-light);font-size:11px;margin-top:1px;}
-  .cal-month{flex:0 0 auto;align-self:center;font-size:11px;font-weight:800;color:var(--dusk-coral);padding:0 6px;writing-mode:horizontal-tb;}
   .cal-cell.today{outline:2px solid var(--sunset-gold);outline-offset:1px;}
   .cal-cell.sun .cal-dnum{color:#E5484D;} .cal-cell.sat .cal-dnum{color:#4C7DE0;}
   .postit.flash{animation:flashHi 1.6s ease;}
@@ -4222,30 +4229,52 @@ function delDiary(id){
   const e=diary.find(x=>x.id===id); if(e && !confirm(`이 일기를 지울까요?\n「${e.title||'무제'}」\n(되돌릴 수 없어요)`)) return;
   diary=diary.filter(x=>x.id!==id); save(LS.diary, diary); renderDiary();
 }
+// 구글 캘린더처럼 월 단위 한눈에 보기. 여행 범위(7월~10월) 안에서 ◀▶로 달을 넘긴다.
+const CAL_MONTHS=[[2026,7],[2026,8],[2026,9],[2026,10]];
+let calMonthIdx=null;  // 현재 보고 있는 달의 CAL_MONTHS 인덱스
+function calDefaultMonthIdx(){
+  const t=fxDateBack(0); const [ty,tm]=t.split('-').map(Number);
+  const todayIdx=CAL_MONTHS.findIndex(([cy,cm])=>cy===ty&&cm===tm);
+  if(todayIdx>=0) return todayIdx;   // 여행 기간 중이면 오늘이 속한 달
+  // 여행 전/후: 기록이 있는 가장 최근 달을 보여준다(없으면 범위의 양 끝 중 가까운 쪽)
+  const isos=diary.map(e=>e.iso||(entryDay(e)?entryDay(e).iso:'')).filter(Boolean).sort();
+  if(isos.length){
+    const [ly,lm]=isos[isos.length-1].split('-').map(Number);
+    const idx=CAL_MONTHS.findIndex(([cy,cm])=>cy===ly&&cm===lm);
+    if(idx>=0) return idx;
+  }
+  return t < `${CAL_MONTHS[0][0]}-${String(CAL_MONTHS[0][1]).padStart(2,'0')}-01` ? 0 : CAL_MONTHS.length-1;
+}
+function calShiftMonth(d){ calMonthIdx=Math.max(0, Math.min(CAL_MONTHS.length-1, (calMonthIdx==null?calDefaultMonthIdx():calMonthIdx)+d)); renderDiaryCal(); }
 function renderDiaryCal(){
   const el=document.getElementById('diaryCal'); if(!el) return;
+  if(calMonthIdx==null) calMonthIdx=calDefaultMonthIdx();
   const marks={}; diary.forEach(e=>{ const k=e.iso||(entryDay(e)?entryDay(e).iso:''); if(!k) return; (marks[k]=marks[k]||{})[e.who]=true; });
   const WD=['일','월','화','수','목','금','토'];
   const todayIso=fxDateBack(0);
-  const months=[[2026,7],[2026,8],[2026,9],[2026,10]];  // 7월부터 여행 종료(10월)까지
-  let strip='';
-  months.forEach(([y,m])=>{
-    const dim=new Date(y,m,0).getDate();
-    strip+=`<div class="cal-month">${m}월</div>`;
-    for(let d=1; d<=dim; d++){
-      const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      const wd=WD[new Date(y,m-1,d).getDay()];
-      const mk=marks[iso]||{}; const mom=mk.mom, son=mk.son;
-      let mark=''; if(mom&&son) mark='<span class="cal-mk star">★</span>'; else if(mom) mark='<span class="cal-mk mom"></span>'; else if(son) mark='<span class="cal-mk son"></span>';
-      const cls=[mom||son?'has':'', iso===todayIso?'today':'', (wd==='일'?'sun':wd==='토'?'sat':'')].filter(Boolean).join(' ');
-      strip+=`<div class="cal-cell ${cls}" id="cal-${iso}" onclick="diaryCalClick('${iso}')" title="${m}/${d} (${wd})">
-        <div class="cal-wd">${wd}</div><div class="cal-dnum">${d}</div>${mark}</div>`;
-    }
-  });
+  const [y,m]=CAL_MONTHS[calMonthIdx];
+  const dim=new Date(y,m,0).getDate();
+  const firstWd=new Date(y,m-1,1).getDay();   // 1일이 무슨 요일인지 → 그 수만큼 빈 칸
+  let grid='';
+  for(let i=0;i<firstWd;i++) grid+='<div class="cal-cell empty"></div>';
+  for(let d=1; d<=dim; d++){
+    const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const wd=WD[new Date(y,m-1,d).getDay()];
+    const mk=marks[iso]||{}; const mom=mk.mom, son=mk.son;
+    const n=(diary.filter(e=>(e.iso||(entryDay(e)?entryDay(e).iso:''))===iso)).length;
+    let mark=''; if(mom&&son) mark='<span class="cal-mk star">★</span>'; else if(mom) mark='<span class="cal-mk mom"></span>'; else if(son) mark='<span class="cal-mk son"></span>';
+    const cls=[mom||son?'has':'', iso===todayIso?'today':'', (wd==='일'?'sun':wd==='토'?'sat':'')].filter(Boolean).join(' ');
+    grid+=`<div class="cal-cell ${cls}" id="cal-${iso}" onclick="diaryCalClick('${iso}')" title="${m}/${d} (${wd}) — 눌러서 이 날 일기 쓰기/보기">
+      <div class="cal-dnum">${d}</div>${mark}${n>1?`<span class="cal-cnt">${n}편</span>`:''}</div>`;
+  }
   el.innerHTML = `<div class="cal-title">📅 기록 달력 <span class="cal-legend"><i class="c-mom"></i>엄마 <i class="c-son"></i>아들 <b>★</b>둘다</span></div>
-    <div class="cal-strip" id="calStrip">${strip}</div>`;
-  // 오늘 위치로 살짝 스크롤
-  const t=document.getElementById('cal-'+todayIso); if(t) t.scrollIntoView({inline:'start',block:'nearest'});
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calShiftMonth(-1)" ${calMonthIdx<=0?'disabled':''} title="이전 달">◀</button>
+      <div class="cal-nav-ym">${y}년 ${m}월</div>
+      <button class="cal-nav-btn" onclick="calShiftMonth(1)" ${calMonthIdx>=CAL_MONTHS.length-1?'disabled':''} title="다음 달">▶</button>
+    </div>
+    <div class="cal-wdrow">${WD.map(w=>`<div class="cal-wd-h ${w==='일'?'sun':w==='토'?'sat':''}">${w}</div>`).join('')}</div>
+    <div class="cal-grid" id="calStrip">${grid}</div>`;
 }
 function diaryCalClick(iso){
   const hits=diary.filter(e=>(e.iso||(entryDay(e)?entryDay(e).iso:''))===iso);
@@ -7504,6 +7533,6 @@ if('serviceWorker' in navigator){ window.addEventListener('load', ()=>{ navigato
   </div>
 </div>
 
-<div id="buildStamp" style="position:fixed;left:8px;bottom:8px;z-index:9999;font-size:10px;line-height:1;color:rgba(120,120,140,.78);background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);border-radius:8px;padding:4px 7px;pointer-events:none;font-family:-apple-system,system-ui,sans-serif;">빌드 11-21 · 일기 폰트 일괄(엄마 모두볼드·아이 튼튼)</div>
+<div id="buildStamp" style="position:fixed;left:8px;bottom:8px;z-index:9999;font-size:10px;line-height:1;color:rgba(120,120,140,.78);background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);border-radius:8px;padding:4px 7px;pointer-events:none;font-family:-apple-system,system-ui,sans-serif;">빌드 11-28 · 일기 달력 월간보기</div>
 </body>
 </html>
