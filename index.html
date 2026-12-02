@@ -664,6 +664,19 @@
   .prep-todo strong{font-weight:800;}
   .mg-line{margin:0 0 6px !important;}
   .bc-part{margin:0 0 14px;}
+  .pub-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 8px;}
+  .pub-tab{border:1px solid var(--border);background:#fff;border-radius:16px;padding:5px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;}
+  .pub-tab.on{background:var(--deep-navy,#1f2a44);color:#fff;border-color:transparent;}
+  .pub-hint{font-size:11px;color:var(--text-light);margin-left:auto;}
+  .pub-paper{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 16px;font-size:16px;line-height:1.85;color:#222;word-break:keep-all;font-family:'MaruBuri','Nanum Myeongjo',serif;margin:0 auto;}
+  .pub-paper.mob{max-width:390px;}
+  .pub-paper.pc{max-width:720px;}
+  .pub-paper p{margin:0;font-weight:400;}
+  .pub-paper b{font-weight:800;}
+  .pub-s{cursor:pointer;border-radius:3px;}
+  .pub-s:hover{background:rgba(255,182,64,.18);}
+  .pub-s.on{background:rgba(255,182,64,.22);}
+  .pub-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
   #diaryModal{padding:0;}
   .modal.de{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;}
   .de-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px calc(10px);padding-top:calc(10px + env(safe-area-inset-top));}
@@ -1450,26 +1463,28 @@
         <input class="field" id="brunchPlace" style="max-width:170px" placeholder="장소명 (예: 영국박물관)" title="부제 뒷부분에 들어가요: 도시 + 장소명">
         <input class="field" id="brunchOrder" style="max-width:220px" placeholder="여행 순서·그날 성격 (선택)" title="예: 첫 숙소 / 두 번째 도시 / 계획이 틀어진 하루">
         <button class="btn btn-ghost" id="aiBtnBrunch" onclick="aiPolish('brunch')" title="노을 블로그 라이터 스킬로 완성본 만들기 (Claude)">✨ 노을 문체로 완성</button>
-        <button class="btn btn-primary" onclick="copyBrunch()">📋 복사하기</button>
+        <button class="btn btn-primary" onclick="pubCopy('brunch','m')" title="브런치 앱(모바일)에 붙여넣기 좋게: 한 문장 한 줄, 짧은 줄, 강조 굵게">📱 모바일용 복사</button>
+        <button class="btn btn-primary" onclick="pubCopy('brunch','pc')" title="브런치 PC 에디터에 붙여넣기 좋게: 문단 유지, 강조 문장 굵게 따로 한 줄">💻 PC용 복사</button>
         <button class="btn btn-ghost" onclick="closeBrunch()">닫기</button>
       </div>
       <div class="brunch-paper" id="brunchPaper"></div>
-      <div class="brunch-note">※ '글선생' 문체 설정에 맞춰 톤·서명을 조정할 수 있어요 → ⚙️ 설정. (제목·부제·도입·본문·인용·맺음 구조)</div>
+      <div class="brunch-note">※ 대제목·소제목은 각 칸 버튼으로, 본문은 📱/💻 버튼으로 복사하세요. 줄바꿈·빈 줄·강조(굵게)가 그대로 붙여넣어져요.</div>
     </div>
 
     <!-- BLOG OUTPUT -->
     <div class="brunch-out" id="blogOut">
       <div class="section-header"><span class="section-icon">📝</span><span class="section-title">블로그 발행 미리보기</span></div>
       <div class="brunch-tools">
-        <select class="field" id="blogScope" style="max-width:200px" onchange="renderBlogPub()">
+        <select class="field" id="blogScope" style="max-width:220px" onchange="renderBlogPub()">
           <option value="all">전체 일기 모아서</option>
         </select>
         <button class="btn btn-ghost" id="aiBtnBlog" onclick="aiPolish('blog')" title="노을 블로그 라이터 스킬로 완성본 만들기 (Claude)">✨ 노을 문체로 완성</button>
-        <button class="btn btn-primary" onclick="copyBlogPub()">📋 복사하기</button>
+        <button class="btn btn-primary" onclick="pubCopy('blog','m')" title="네이버 블로그 앱(모바일)용: 짧은 줄, 2문장마다 빈 줄, 강조는 굵게+크게">📱 모바일용 복사</button>
+        <button class="btn btn-primary" onclick="pubCopy('blog','pc')" title="네이버 블로그 PC용: 한 문장 한 줄, 3문장마다 빈 줄, 강조는 굵게+크게">💻 PC용 복사</button>
         <button class="btn btn-ghost" onclick="closeBlogPub()">닫기</button>
       </div>
       <div class="brunch-paper" id="blogPaper"></div>
-      <div class="brunch-note">※ 블로그용 캐주얼 톤 — 날짜·도시별 소제목, 이모지, 하단 해시태그. 네이버/티스토리 등에 붙여넣기 좋아요.</div>
+      <div class="brunch-note">※ 📱/💻 버튼을 누르면 그 기기에 맞게 줄바꿈·빈 줄·강조(굵게)가 적용된 채로 복사돼요. 에디터에 붙여넣고 저장만 하면 돼요.</div>
     </div>
 
     <!-- E-BOOK OUTPUT -->
@@ -4339,6 +4354,14 @@ function openBrunch(){
   // populate day scope options (ISO 날짜 기준)
   const keys=[...new Set(diary.map(e=>entryKey(e)))].sort();
   const sel=document.getElementById('brunchScope');
+  fillPubScope(sel, keys);
+  closeBlogPub(); closeEbook();
+  document.getElementById('brunchOut').classList.add('open');
+  renderBrunch();
+  document.getElementById('brunchOut').scrollIntoView({behavior:'smooth'});
+}
+// 발행용 날짜/글 선택: 같은 날 여러 편이면 한 편씩(D2-01…) + 합쳐서
+function fillPubScope(sel, keys){
   const prev=sel.value;
   sel.innerHTML = `<option value="all">전체 일기 모아서</option>` + keys.map(k=>{
     const list=diary.filter(x=>entryKey(x)===k).sort((a,b)=>((a.createdAt||0)-(b.createdAt||0)) || (a.id<b.id?-1:1));
@@ -4350,10 +4373,6 @@ function openBrunch(){
       + `<option value="${k}">↳ 이 날 ${list.length}편 합쳐서</option></optgroup>`;
   }).join('');
   if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
-  closeBlogPub(); closeEbook();
-  document.getElementById('brunchOut').classList.add('open');
-  renderBrunch();
-  document.getElementById('brunchOut').scrollIntoView({behavior:'smooth'});
 }
 function closeBrunch(){ document.getElementById('brunchOut').classList.remove('open'); }
 
@@ -4403,7 +4422,6 @@ function buildBrunch(){
   const sonName = settings.sonName || '타이거';
   let blocks=[];
   // intro
-  blocks.push({type:'p', html: intro(cities.length?cities:['유럽'], dates, tone, isBook)});
   keys.forEach(kk=>{
     const first=byKey[kk][0]; const dl=entryDay(first); const cityName=dl?CITIES[dl.city].name:'';
     if(scope==='all'){ const tt=byKey[kk].find(x=>x.title); blocks.push({type:'h2', html:`${dl?dl.date:isoLabel(kk)}${cityName?', '+cityName:''}${tt?' — '+esc(tt.title):''}`}); }
@@ -4431,9 +4449,8 @@ function buildBrunch(){
     });
   });
   // closing
-  blocks.push({type:'close', html: closing(cities, tone, isBook)});
 
-  return { h1, sub, metaLine, blocks, author: settings.author };
+  return { h1, sub, metaLine, blocks, author: '' };
 }
 // 글선생 톤: 담백·장면 중심·감상 절제 (노을 1인칭). 사전 여행: 2024 유후인, 싱가포르.
 function pickSeed(arr, seed){ let h=0; const t=String(seed||''); for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0; return arr[h%arr.length]; }
@@ -4553,7 +4570,7 @@ function brunchLocalParts(){
     out.push(strip(b.html));
   });
   if(data.author) out.push(data.author);
-  return { h1:data.h1, sub:data.sub, meta:data.metaLine, body:data.asIs?out.join('\n\n'):mobileBreak(out.join('\n\n')), emph:pickEmph(data.blocks), alts:[], ai:false, photos:data.blocks.filter(b=>b.type==='img') };
+  return { h1:data.h1, sub:data.sub, meta:data.metaLine, body:out.join('\n\n'), emph:pickEmph(data.blocks), alts:[], ai:false, photos:data.blocks.filter(b=>b.type==='img') };
 }
 function parseAiBrunch(out){
   const sec={}; let cur='본문';
@@ -4570,6 +4587,7 @@ function parseAiBrunch(out){
   if(!rec.t){ rec={ t:txt('대제목').split('\n')[0]||'', s:normPlace(txt('소제목').split('\n')[0]||''), why:'' }; list('제목후보').forEach(t=>alts.push({t, s:rec.s, why:''})); }
   return { h1:rec.t, sub:rec.s, why:rec.why, body:mobileBreak(normPlace(txt('본문'))), emph:list('강조문장').slice(0,5), alts, ai:true, photos:[], meta:'', rules:brunchMeta() };
 }
+
 function useBrunchAlt(i){ const d=brunchParts; if(!d||!d.alts[i]) return; const a=d.alts[i]; d.alts[i]={t:d.h1, s:d.sub, why:d.why||''}; d.h1=a.t; d.sub=a.s; d.why=a.why; renderBrunchParts(); toast('제목·부제를 바꿨어요'); }
 function renderBrunchParts(){
   const paper=document.getElementById('brunchPaper'); const d=brunchParts;
@@ -4586,13 +4604,11 @@ function renderBrunchParts(){
     ${d.ai&&d.rules?`<details class="bc-checks"><summary>🔎 제목·부제 규칙 검수 ${(c=>`${c.filter(x=>x.ok).length}/${c.length}`)(brunchTitleChecks(d.h1,d.sub,d.rules))}</summary>${brunchTitleChecks(d.h1,d.sub,d.rules).map(c=>`<div>${c.ok?'✅':'⚠️'} ${esc(c.label)}</div>`).join('')}<div class="hint">※ 장면이 본문에 있는지·아이 평가 표현은 직접 확인해 주세요.</div></details>`:''}
     ${d.alts&&d.alts.length?`<div class="bc-alts"><b>대안</b>${d.alts.map((a,i)=>`<div class="bc-alt"><div><b>${esc(a.t)}</b><br><small>${esc(a.s)}</small>${a.why?`<br><small class="hint">근거: “${esc(a.why)}”</small>`:''}</div><button class="btn btn-ghost bc-copy" onclick="useBrunchAlt(${i})">이걸로</button></div>`).join('')}</div>`:''}
     <div class="brunch-rule"></div>
-    <div class="bc-part"><div class="bc-label">본문 <small>(${len.toLocaleString()}자 · 공백 제외)</small> ${cbtn('body','본문')}</div>
-      <div class="brunch-body bc-body">${esc(d.body)}</div>
-      <div style="text-align:center;margin-top:10px">${cbtn('body','본문')}</div></div>
-    ${d.photos&&d.photos.length?`<div class="brunch-note" style="text-align:left">📷 사진은 브런치 앱에서 직접 올려주세요 — 본문의 [사진 n] 자리에 넣으면 돼요.</div><div class="postit-photos">${d.photos.map(p=>`<img src="${p.html}" onclick="viewImage(this.src)">`).join('')}</div>`:''}
-    ${emphHTML(d.emph||[])}`;
+    <div class="bc-part"><div class="bc-label">본문 <small>(${len.toLocaleString()}자 · 공백 제외)</small></div>
+      ${pubPanelHTML('brunch')}</div>
+    ${d.photos&&d.photos.length?`<div class="brunch-note" style="text-align:left">📷 사진은 붙여넣은 뒤 브런치에서 원하는 자리에 올려주세요.</div><div class="postit-photos">${d.photos.map(p=>`<img src="${p.html}" onclick="viewImage(this.src)">`).join('')}</div>`:''}`;
 }
-function renderBrunch(){ aiText.brunch=null; brunchParts=brunchLocalParts(); renderBrunchParts(); }
+function renderBrunch(){ aiText.brunch=null; brunchParts=brunchLocalParts(); pubState.brunch.emph=null; renderBrunchParts(); }
 function copyText(text, okMsg){
   if(!text){ toast('복사할 내용이 없어요'); return; }
   const fb=()=>{ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(okMsg); }catch(e){ toast('복사 실패 - 길게 눌러 복사해주세요'); } document.body.removeChild(ta); };
@@ -4681,7 +4697,7 @@ function brunchPrompt(m){ return `아래는 노을의 여행 일기 초안이야
 3. 문장`; }
 const NOEUL_SKILL="너는 '노을 블로그 라이터' 스킬을 실행하는 여행 에세이 작가다. 아래 스킬 문서의 문체·5단 구조·강조 문장 안내·등장인물 원칙·금지 표현을 반드시 지켜라. 초안에 없는 사건은 지어내지 말고(내면 고백 한 겹 추가는 허용), 사실(날짜·도시·고유명사)과 [사진…] 위치는 보존한다. 머리말·인사·설명 없이 스킬의 출력 포맷대로 결과물만 출력하라.\n\n===== 스킬 문서 =====\n---\nname: noeul-blog-writer\ndescription: 노을(엄마 아침노을, 필명 노을)의 여행 에세이 블로그 포스팅 전용 스킬. 초안 메모와 사진(최대 30장)을 입력받아, 네이버 블로그·브런치에 바로 붙여넣기 가능한 완성형 텍스트로 출력한다. moglow 블로그 문체(짧은 행 분절 + 브런치식 긴 호흡의 혼합, 장면 중심, 독백 어조)를 구현하며, 맞춤법 교정·단락 구분·강조 문장 표시(👉)까지 포함. 사용자가 \"블로그 초안\", \"블로그 써줘\", \"브런치 글\", \"에세이 정리\", \"포스팅 만들어줘\", \"글 다듬어줘\" 등을 언급하거나 여행 메모/초안을 던질 때 반드시 이 스킬을 사용하라. 메모 수준 초안도 즉시 트리거한다.\n---\n\n# 노을 블로그 라이터 스킬 v2\n\n## 목적\n노을의 날것 초안 → 브런치·네이버 블로그에 **한 번에 복붙 가능한 완성형 텍스트**로 변환.\n노을의 문체를 유지하되, 맞춤법·단락 구분·가독성·몰입감을 확보한다.\n\n---\n\n## ⚠️ 플랫폼 제약 (확정된 사실 — 반드시 준수)\n\n| 플랫폼 | HTML 붙여넣기 | 결론 |\n|---|---|---|\n| 브런치 (앱/웹 모두) | ❌ 코드가 그대로 노출됨 | **텍스트만 출력** |\n| 네이버 블로그 앱 | ❌ HTML 편집 불가 | **텍스트만 출력** |\n| 네이버 블로그 PC | ⭕ 스마트에디터 ONE HTML 모드에서만 | 사용자가 명시 요청 시에만 HTML 출력 |\n\n**기본 출력은 항상 순수 텍스트.** HTML은 사용자가 \"PC에서 HTML로\" 라고 명시할 때만.\n\n### 강조 문장 처리 방식 (확정된 워크플로우)\n- 본문 텍스트에는 마커를 넣지 않는다. **붙여넣기용 본문은 순수 텍스트 그대로 깨끗하게 출력.**\n- 강조할 문장은 본문 출력 아래에 **별도 목록**으로 안내한다 (문장 원문 그대로 인용).\n- 사용자는 본문을 통째로 붙여넣은 뒤, 안내된 문장을 에디터에서 직접 찾아 **Bold + 폰트 크기 18** 적용.\n- 강조 문장은 한 포스팅에 **3~5곳**. 너무 많으면 강조가 아니다.\n- 강조 대상: ① 글의 핵심 통찰 ② 감정의 정점 ③ 마지막 여운 문장\n\n---\n\n## ★ 노을 문체 정의 (moglow 실제 글 + 사용자 피드백으로 확정)\n\n### 핵심: 짧은 행과 긴 문단의 혼합 리듬\n초기 버전은 짧은 행 분절만 썼으나, 사용자 피드백으로 **브런치식 긴 호흡을 섞는 것으로 확정**됨.\n호흡이 전부 짧으면 안 된다. 낙차가 울림을 만든다.\n\n**5단 구조 (확정):**\n\n| 구간 | 길이 | 역할 |\n|------|------|------|\n| 오프닝 | 아주 짧게 (1~2문장) | 상황을 던진다 |\n| 전개 | 3~5문장 문단 | 맥락을 쌓는다 — 구체적 디테일 |\n| 감정 절정 | 짧은 행 연속 | 핵심 감정을 끊어서 전달 |\n| 내면 고백 | 2~3문장 문단 | 브런치 특유의 울림 — 한 겹 더 깊게 |\n| 마무리 | 다시 짧게 | 여운으로 닫는다 |\n\n### 문체 특성\n1. **독백 어조**: \"~이 아닐까.\", \"~것 같았다.\", \"~싶었다.\" 혼잣말 톤. 독자에게 말 걸지 않는다.\n2. **장면 → 내면 코멘트 구조**: 구체적 장면을 먼저 보여주고, 짧은 내면의 반응을 붙인다.\n3. **접속어 한 줄 전환**: \"그럼에도.\", \"비록....\", \"그리고\" — 소제목 대신 접속어 한 줄로 섹션 전환.\n4. **열거의 리듬**: \"일본에서, 싱가포르에서, 그리고 이번 유럽까지.\" — 쉼표 열거로 시간과 감정을 쌓는다.\n5. **마지막은 반드시 짧고 여운 있게**: \"그래도 간다.\" / \"그게 늘 여행의 시작이었다.\"\n\n### 실제 확정 예문 (이 톤을 기준으로 삼을 것)\n\n```\n무턱대고 질렀다. 유럽행 티켓을.\n\n이제 두 달이 남았다.\n\n일과 육아를 병행하며 자유여행을 준비한다는 건, 회사에서 이미 돌아가고 있는\n프로젝트 위에 하나를 더 얹는 것과 다르지 않았다. 타이거가 학원에 간 사이,\n남은 시간을 쪼개 일정을 짜고 숙박을 알아보고 교통편을 맞췄다.\n\n사람들은 쉽게 말했다. 챗GPT에 넣어봐, 제미나이 써봐.\n\n써봤다. 유용했다. 그런데 결국 마지막 결정은 내 몫이었다.\n어느 숙소가 타이거에게 맞을지, 이 동선이 우리 둘에게 무리인지,\n그건 어떤 AI도 대신 알려주지 않았다.\n\n그럼에도 이상하게, 이 여행에 대한 기대를 놓지 못했다.\n\n아이의 독립이 멀지 않았다는 걸 알면서도, 지금 이 순간을 붙잡고 싶은 마음.\n\n환율이 미친 듯 치솟았다. 그래도 간다.\n\n설렘 반, 두려움 반. 그게 늘 여행의 시작이었다.\n```\n\n강조 문장 안내 (본문과 별도로 제시):\n1. \"사람들은 쉽게 말했다. 챗GPT에 넣어봐, 제미나이 써봐.\" → Bold + 18\n2. \"아이의 독립이 멀지 않았다는 걸 알면서도, 지금 이 순간을 붙잡고 싶은 마음.\" → Bold + 18\n3. \"설렘 반, 두려움 반. 그게 늘 여행의 시작이었다.\" → Bold + 18\n\n---\n\n## 변환 프로세스 (매번 이 순서로)\n\n### 1단계 — 초안 분석\n- 초안에서 ① 핵심 장면 ② 핵심 감정 ③ 실용 정보를 분리\n- 시간 순서가 섞였으면 재배열\n- 글의 중심 통찰 1개를 찾는다 (이게 강조 문장 후보)\n\n### 2단계 — 맞춤법·표현 교정\n- 맞춤법, 띄어쓰기, 오탈자 교정 (예: 챗gtp→챗GPT, 설레임→설렘, 한결→한 결 검토)\n- 구어체 정리하되 노을의 말맛은 유지 (예: \"무턱대고 지른\" 같은 표현은 살린다)\n- 비문 수정\n\n### 3단계 — 5단 구조로 재구성\n- 오프닝: 초안의 가장 강한 한 문장을 찾아 앞으로\n- 긴 문단: 준비 과정, 구체적 디테일 (도시명, 시간, 행동)\n- 짧은 행: 감정이 고이는 지점\n- 내면 고백: 초안에 없어도 맥락상 자연스러우면 한 겹 추가 (단, 노을이 쓸 법한 내용만)\n- 마무리: 짧게, 여운\n\n### 4단계 — 강조 문장 선정 (본문에는 표시 안 함)\n- 핵심 통찰 / 감정 정점 / 마지막 문장 중 3~5곳 선정\n- 본문 출력 후 별도 목록으로 원문 그대로 인용해 안내\n\n### 5단계 — 출력\n- **브런치용**과 **블로그용** 두 버전 출력 (요청이 하나면 하나만)\n- 본문은 순수 텍스트, 마커 없이 깨끗하게\n- 본문 아래에 \"강조 문장 안내\" 목록 별도 첨부\n- 차이: 브런치는 문단 호흡 조금 더 길게, 블로그는 행 분절 조금 더 자주\n\n---\n\n## 출력 포맷 템플릿\n\n```\n## 📋 브런치용\n\n[제목 후보 2~3개]\n\n---\n\n(본문 — 순수 텍스트, 마커 없이 깨끗하게)\n\n---\n\n강조 문장 안내 (붙여넣기 후 아래 문장을 찾아 Bold + 폰트 크기 18):\n1. \"...\"\n2. \"...\"\n3. \"...\"\n```\n\n블로그용도 동일 구조.\n\n---\n\n## 등장인물 원칙 (절대 규칙)\n\n- **타이거 (아들, 11세)**: 성향은 장면으로만. 진단명·병명·\"특이한\", \"산만한\" 등 어떤 암시 단어도 금지. **타이거도 이 글을 읽는다.**\n- **스텔라 (딸, 8세)**: 유럽 동행 없음. 자연스러운 언급 OK.\n- **남편**: 베이스캠프 역할로 자연스럽게.\n- **노을 (화자)**: 자기 설명 최소화. \"17년차 부장\" 같은 정보는 장면으로 (예: \"회사에서 프로젝트 관리하듯\").\n\n## 금지 표현\n- 진단명 및 암시 표현 일체\n- \"감동적이었다\", \"행복했다\", \"소중한 시간이었다\" — 감정 직접 서술\n- \"~해보세요\", \"~추천드려요\" — 에세이 본문에서 (실용 정보 섹션은 허용)\n- AI가 쓴 티 나는 표현: \"~하는 것은 아닐까 싶다\"의 남발, 과도한 은유, 3연속 같은 구조 문장\n\n---\n\n## 사진 배치 (사진이 입력된 경우)\n- 텍스트 출력에 `[사진 1 — 여기]` 형태로 배치 위치만 표시\n- 배치 원칙: 오프닝 직후 커버 1장 / 장면 전환부마다 1~2장 / 감정 절정 직후엔 사진 넣지 않기 (여운 보호)\n- 캡션 제안: 짧게 1줄, 필요할 때만\n\n---\n\n## 실용 정보 처리\n- 에세이와 분리해 글 하단에 별도 섹션\n- 형식: \"✈ 여행 정보\" 제목 + 항목별 정리 (숙소/교통/비용/팁)\n- 에세이 톤 아닌 간결한 정보체 허용\n\n---\n\n## 체크리스트 (출력 전 필수)\n\n- [ ] 5단 구조가 살아 있는가 (짧은 행만 연속되지 않는가)\n- [ ] 긴 문단과 짧은 행의 낙차가 있는가\n- [ ] 강조 문장 안내가 본문과 분리되어 3~5곳 제시됐는가\n- [ ] 감정 직접 서술이 없는가 → 장면으로\n- [ ] 타이거 관련 금지 표현이 없는가\n- [ ] 맞춤법 교정 완료\n- [ ] 마지막 문장이 짧고 여운 있는가\n- [ ] 순수 텍스트인가 (HTML 태그 없음)\n\n---\n\n## 모르면 물어볼 것 (임의로 채우지 말 것)\n- 여행 날짜, 도시명 등 사실 정보\n- 초안에 없는 에피소드 (지어내지 않는다 — 내면 고백 한 겹 추가는 허용하되, 사건 창작은 금지)\n- 포스팅 분량/분할 여부\n";
 async function aiPolish(kind){
-  const src = kind==='brunch' ? (()=>{ const d=brunchLocalParts(); return d?[d.h1,d.sub,'',d.body].join('\n'):null; })() : blogText();
+  const src = kind==='blog' ? (blogData?[blogData.h1,'',pubText('blog','pc')].join('\n'):null) : kind==='brunch' ? (()=>{ const d=brunchLocalParts(); return d?[d.h1,d.sub,'',d.body].join('\n'):null; })() : blogText();
   if(!src){ toast('먼저 일기를 골라 미리보기를 만들어주세요'); return; }
   if(!settings.aiKey){
     const k=prompt('Claude API 키를 입력하세요 (최초 1회, 이후 자동 저장·동기화)\n\n발급: console.anthropic.com → API Keys\n(sk-ant- 로 시작)','');
@@ -4704,7 +4720,8 @@ async function aiPolish(kind){
     const out=(j.content||[]).map(c=>c.text||'').join('').trim();
     if(!out) throw new Error('빈 응답');
     aiText[kind]=out;
-    if(kind==='brunch'){ const parts=parseAiBrunch(out); if(!parts.body) throw new Error('형식이 어긋난 응답 — 다시 시도해주세요'); brunchParts=parts; renderBrunchParts(); toast('브런치용으로 다듬었어요 ✨'); return; }
+    if(kind==='brunch'){ const parts=parseAiBrunch(out); if(!parts.body) throw new Error('형식이 어긋난 응답 — 다시 시도해주세요'); brunchParts=parts; pubState.brunch.emph=null; renderBrunchParts(); toast('브런치용으로 다듬었어요 ✨'); return; }
+    if(kind==='blog'){ blogData=parseAiBlog(out); pubState.blog.emph=null; renderBlogPaper(); toast('블로그용으로 다듬었어요 ✨'); return; }
     const paper=document.getElementById(kind==='brunch'?'brunchPaper':'blogPaper');
     paper.innerHTML='<div class="ai-badge">✨ Claude가 다듬은 버전이에요. <b>📋 복사하기</b>를 누르면 이 버전이 복사됩니다. 원본으로 돌아가려면 위의 옵션을 다시 선택하세요.</div>'
       + out.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
@@ -4719,15 +4736,14 @@ function brunchText(){
   emphLines(d.emph||[]).forEach(l=>lines.push(l));
   return lines.join('\n');
 }
-function copyBrunch(){ copyText(brunchText(), '브런치 글 전체가 복사됐어요 📋'); }
+function copyBrunch(){ pubCopy('brunch', pubState.brunch.dev||'m'); }
 function strip(html){ const d=document.createElement('div'); d.innerHTML=html; return d.textContent||''; }
 
 /* ══════════════════ BLOG PUBLISH (캐주얼) ══════════════════ */
 function openBlogPub(){
   if(!diary.length){ toast('먼저 일기를 작성해주세요 ✏️'); return; }
   const keys=[...new Set(diary.map(e=>entryKey(e)))].sort();
-  const sel=document.getElementById('blogScope');
-  sel.innerHTML = `<option value="all">전체 일기 모아서</option>` + keys.map(k=>{ const e=diary.find(x=>entryKey(x)===k); return `<option value="${k}">${esc(entryLabel(e))}</option>`; }).join('');
+  fillPubScope(document.getElementById('blogScope'), keys);
   closeBrunch(); closeEbook();
   document.getElementById('blogOut').classList.add('open');
   renderBlogPub();
@@ -4737,66 +4753,203 @@ function closeBlogPub(){ document.getElementById('blogOut').classList.remove('op
 function buildBlog(){
   const scope=document.getElementById('blogScope').value;
   const momName=settings.momName||'노을', sonName=settings.sonName||'타이거';
-  let entries=diary.slice().sort((a,b)=> (entryKey(a)<entryKey(b)?-1:entryKey(a)>entryKey(b)?1:0) || (a.who>b.who?1:-1));
-  if(scope!=='all') entries=entries.filter(e=>entryKey(e)===scope);
+  let entries=diary.slice().sort((a,b)=> (entryKey(a)<entryKey(b)?-1:entryKey(a)>entryKey(b)?1:0) || ((a.createdAt||0)-(b.createdAt||0)) || (a.who>b.who?1:-1));
+  let one = scope.startsWith('id:') ? scope.slice(3) : null;
+  if(one) entries=entries.filter(e=>e.id===one);
+  else if(scope!=='all') entries=entries.filter(e=>entryKey(e)===scope);
   if(!entries.length) return null;
+  if(entries.length===1) one=entries[0].id;
   const cityNameOf=e=>{ const d=entryDay(e); return d?CITIES[d.city].name:''; };
   const cities=[...new Set(entries.map(cityNameOf).filter(Boolean))];
-  const h1 = (settings.title||'유럽 여행') + (scope==='all'?' 기록':' · '+entryLabel(entries[0]));
+  const h1 = one ? (entries[0].title || entryLabel(entries[0]))
+           : scope==='all' ? `${cities.join(' · ')||'유럽'} 여행 기록`
+           : (entries.find(e=>e.title)?.title || entryLabel(entries[0]));
   const blocks=[];
-  blocks.push({type:'p', html:`안녕하세요 🙂 ${momName}입니다. ${sonName}(초5)와 둘이 떠난 유럽 여행 기록을 남겨요. ${cities.length?`이번 글은 <b>${cities.join(' · ')}</b> 이야기예요.`:''}`});
   const byKey={}; entries.forEach(e=>{ (byKey[entryKey(e)]=byKey[entryKey(e)]||[]).push(e); });
   Object.keys(byKey).sort().forEach(kk=>{
-    const first=byKey[kk][0]; const d=entryDay(first); const cn=d?CITIES[d.city].name:'';
-    blocks.push({type:'h2', html:`📅 ${d?`${d.date}(${d.wd}) · ${cn}`:isoLabel(kk)}`});
-    byKey[kk].forEach(e=>{
-      blocks.push({type:'who', html:`${e.who==='mom'?'👩 '+momName:'🧑 '+sonName}`});
-      if(e.title) blocks.push({type:'h3', html:esc(e.title)});
-      splitParas(e.body).forEach(p=> blocks.push({type:'p', html:esc(e.who==='mom'?tidyKorean(p):p)}));
+    const list=byKey[kk]; const d=entryDay(list[0]); const cn=d?CITIES[d.city].name:'';
+    if(!one) blocks.push({type:'h2', html:`📅 ${d?`${d.date}(${d.wd}) · ${cn}`:isoLabel(kk)}`});
+    const both = new Set(list.map(e=>e.who)).size>1;
+    list.forEach(e=>{
+      if(!one && both) blocks.push({type:'who', html:`${e.who==='mom'?'👩 '+momName:'🧑 '+sonName}`});
+      if(!one && e.title && list.length>1) blocks.push({type:'h3', html:esc(e.title)});
+      String(e.body||'').replace(/\r/g,'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)
+        .forEach(par=> blocks.push({type:'p', html:esc(par.replace(/\s*\n\s*/g,' '))}));
       (e.photos||[]).forEach(p=> blocks.push({type:'img', html:p.src, cap:p.cap}));
     });
   });
-  // hashtags
   const tags=['유럽여행','아이와유럽여행','모자여행','초등맘여행'].concat(cities.map(c=>c.replace(/\s/g,''))).map(t=>'#'+t);
   blocks.push({type:'tags', html:tags.join(' ')});
   return { h1, blocks };
 }
+let blogData=null;   // {h1, src, photos, ai}
 function renderBlogPub(){
   aiText.blog=null;
   const data=buildBlog();
-  const paper=document.getElementById('blogPaper');
-  if(!data){ paper.innerHTML='<p class="hint">선택한 조건에 해당하는 일기가 없어요.</p>'; return; }
-  const body=data.blocks.map(b=>{
-    if(b.type==='h2') return `<h2 style="font-size:20px;margin:26px 0 10px">${b.html}</h2>`;
-    if(b.type==='h3') return `<h3 style="font-size:16px;margin:10px 0;color:var(--slate)">${b.html}</h3>`;
-    if(b.type==='who') return `<p style="font-size:12px;font-weight:700;color:var(--dusk-coral);margin:10px 0 2px">${b.html}</p>`;
-    if(b.type==='img') return `<div class="brunch-fig"><img src="${b.html}">${b.cap?`<div style="font-size:12px;color:var(--text-light);margin-top:6px">${esc(b.cap)}</div>`:''}</div>`;
-    if(b.type==='tags') return `<p style="margin-top:24px;color:var(--london);font-size:14px">${b.html}</p>`;
-    return `<p>${b.html}</p>`;
+  blogData = data ? { h1:data.h1, src:blogSrcFromBlocks(data.blocks), photos:data.blocks.filter(b=>b.type==='img'), ai:false } : null;
+  pubResetEmph('blog');
+  renderBlogPaper();
+}
+function blogSrcFromBlocks(blocks){
+  const paras=[];
+  blocks.forEach(b=>{
+    if(b.type==='p') paras.push({kind:'p', text:strip(b.html)});
+    else if(b.type==='h2'||b.type==='h3'||b.type==='who') paras.push({kind:'head', text:strip(b.html)});
+    else if(b.type==='tags') paras.push({kind:'tags', text:strip(b.html)});
+  });
+  return paras;
+}
+function renderBlogPaper(){
+  const paper=document.getElementById('blogPaper'); const d=blogData;
+  if(!d){ paper.innerHTML='<p class="hint">선택한 조건에 해당하는 일기가 없어요.</p>'; return; }
+  paper.innerHTML=`
+    ${d.ai?'<div class="ai-badge">✨ Claude가 다듬은 버전이에요. 위 옵션을 다시 고르면 원본으로 돌아가요.</div>':''}
+    <div class="bc-part"><div class="bc-label">제목 <button class="btn btn-ghost bc-copy" onclick="copyText(blogData.h1,'제목을 복사했어요 📋')">📋 제목 복사</button></div>
+      <div class="brunch-h1" style="font-size:24px;text-align:left">${esc(d.h1)}</div></div>
+    <div class="brunch-rule" style="margin:10px 0 16px 0"></div>
+    <div class="bc-part"><div class="bc-label">본문</div>${pubPanelHTML('blog')}</div>
+    ${d.photos&&d.photos.length?`<div class="brunch-note" style="text-align:left">📷 사진은 붙여넣은 뒤 블로그에서 원하는 자리에 올려주세요.</div><div class="postit-photos">${d.photos.map(p=>`<img src="${p.html}" onclick="viewImage(this.src)">`).join('')}</div>`:''}`;
+}
+// AI(노을 문체) 블로그 결과 → 제목/본문/강조 문장으로 나눠 같은 포맷터로
+function parseAiBlog(out){
+  const lines=out.replace(/\r/g,'').split('\n'); let mode='body'; const body=[], emph=[], titles=[];
+  lines.forEach(l=>{
+    const t=l.trim();
+    if(/강조\s*(할)?\s*문장/.test(t)){ mode='emph'; return; }
+    if(/^\[?제목\s*후보/.test(t)){ mode='title'; return; }
+    if(/^#+\s|^-{3,}$|^📋/.test(t)){ if(mode==='title') mode='body'; return; }
+    if(mode==='emph'){ const x=t.replace(/^\d+[.)]\s*/,'').replace(/→.*$/,'').replace(/^["“]|["”]\s*$/g,'').trim(); if(x) emph.push(x); return; }
+    if(mode==='title'){ const x=t.replace(/^\d+[.)]\s*|^[-•*]\s*/,'').replace(/^["“]|["”]$/g,'').trim(); if(x) titles.push(x); else if(titles.length) mode='body'; return; }
+    body.push(l);
+  });
+  const paras=body.join('\n').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(par=>{
+    if(/^#/.test(par)) return {kind:'tags', text:par.replace(/\s*\n\s*/g,' ')};
+    return {kind:'p', text:par.replace(/\s*\n\s*/g,' ')};
+  });
+  return { h1:titles[0]||(blogData&&blogData.h1)||'', src:paras, emph, photos:blogData?blogData.photos:[], ai:true };
+}
+
+/* ── 발행용 포맷터: 플랫폼(브런치/블로그) × 기기(모바일/PC)별 줄바꿈·빈 줄·강조 → 서식 그대로 복사 ── */
+const PUB_RULES={
+  'brunch-m': { label:'📱 브런치 모바일', max:22, perSentence:true,  gapEvery:0, emphCss:'' },
+  'brunch-pc':{ label:'💻 브런치 PC',     max:0,  perSentence:false, gapEvery:0, emphCss:'' },
+  'blog-m':   { label:'📱 블로그 모바일', max:20, perSentence:true,  gapEvery:2, emphCss:'font-size:18px;' },
+  'blog-pc':  { label:'💻 블로그 PC',     max:38, perSentence:true,  gapEvery:3, emphCss:'font-size:18px;' },
+};
+const pubState={ brunch:{dev:'m', emph:null}, blog:{dev:'m', emph:null} };
+// 문장 나누기: 마침표·물음표 뒤에 공백/줄끝이 올 때만 끊는다(“…?”라고 처럼 바로 이어지면 한 문장)
+function pubSentences(par){
+  const t=String(par); const out=[]; let start=0;
+  const re=/[.!?…]+[”"’')]*(?=\s|$)/g; let m;
+  while((m=re.exec(t))){ const end=m.index+m[0].length; const piece=t.slice(start,end).trim(); if(piece) out.push(piece); start=end; }
+  const rest=t.slice(start).trim(); if(rest) out.push(rest);
+  return out.length?out:[t.trim()].filter(Boolean);
+}
+function pubNorm(t){ return String(t).replace(/[\s"“”'‘’]/g,''); }
+function pubWrap(line,max){
+  if(!max||line.length<=max+5) return [line];
+  const out=[]; let rest=line;
+  while(rest.length>max+5){   // 끝에 5자 이하만 남으면 한 줄로 둔다(외톨이 단어 방지)
+    let cut=-1; const lo=Math.floor(max*0.45);
+    for(let k=Math.min(rest.length-4,max); k>=lo; k--){ if(rest[k]===','&&rest[k+1]===' '){ cut=k+1; break; } }
+    if(cut<0) for(let k=Math.min(rest.length-4,max); k>=lo; k--){ if(rest[k]===' '){ cut=k; break; } }
+    if(cut<0) break;
+    out.push(rest.slice(0,cut).trim()); rest=rest.slice(cut).trim();
+  }
+  out.push(rest); return out;
+}
+function pubSrc(kind){
+  if(kind==='blog') return blogData ? blogData.src : [];
+  const d=brunchParts; if(!d) return [];
+  return String(d.body||'').replace(/\r/g,'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)
+    .filter(par=>!/^\[사진/.test(par))
+    .map(par=> /^■\s*/.test(par) ? {kind:'head', text:par.replace(/^■\s*/,'')} : {kind:'p', text:par.replace(/\s*\n\s*/g,' ')});
+}
+// 기본 강조 문장: AI가 고른 문장 → 없으면 마지막 문장(여운)·대사·짧고 단단한 문장 중 최대 3개
+function pubResetEmph(kind){
+  const st=pubState[kind]; const given = kind==='brunch' ? (brunchParts&&brunchParts.emph)||[] : (blogData&&blogData.emph)||[];
+  const sents=[]; pubSrc(kind).forEach(p=>{ if(p.kind==='p') pubSentences(p.text).forEach(x=>sents.push(x)); });
+  const set=new Set();
+  if(given.length){
+    sents.forEach(x=>{ const n=pubNorm(x); if(given.some(g=>{ const gn=pubNorm(g); return gn===n || (gn.length>6 && (gn.includes(n)&&n.length>6 || n.includes(gn))); })) set.add(n); });
+  }
+  if(!set.size && sents.length>2){
+    const last=sents[sents.length-1]; if(last.length<=60) set.add(pubNorm(last));
+    sents.slice(1,-1).filter(x=>/[“”"]/.test(x) && x.length<=50).slice(0,1).forEach(x=>set.add(pubNorm(x)));
+    sents.slice(1,-1).filter(x=>x.length>=6 && x.length<=20).slice(0,3-set.size).forEach(x=>set.add(pubNorm(x)));
+  }
+  st.emph=set;
+}
+function pubLayout(kind, dev){
+  const R=PUB_RULES[kind+'-'+dev], em=pubState[kind].emph||new Set(); const rows=[];
+  const blank=()=>{ if(rows.length && rows[rows.length-1]!==null) rows.push(null); };
+  pubSrc(kind).forEach(p=>{
+    if(p.kind==='head'){ blank(); rows.push([{t:p.text, em:true, head:true}]); return; }
+    if(p.kind==='tags'){ blank(); rows.push([{t:p.text, tags:true}]); return; }
+    const sents=pubSentences(p.text); blank();
+    if(!R.perSentence){   // PC 브런치: 문단은 이어서, 강조 문장은 굵게 한 줄 따로
+      let cur=[];
+      sents.forEach(x=>{ const k=pubNorm(x);
+        if(em.has(k)){ if(cur.length){ rows.push(cur); cur=[]; } blank(); rows.push([{t:x, em:true, k}]); blank(); }
+        else cur.push({t:(cur.length?' ':'')+x, k}); });
+      if(cur.length) rows.push(cur);
+      return;
+    }
+    let n=0;
+    sents.forEach(x=>{ const k=pubNorm(x), on=em.has(k);
+      if(on && R.gapEvery){ blank(); pubWrap(x,R.max).forEach(l=>rows.push([{t:l, em:true, k}])); blank(); n=0; return; }
+      if(R.gapEvery && n>=R.gapEvery){ blank(); n=0; }
+      pubWrap(x,R.max).forEach(l=>rows.push([{t:l, em:on, k}])); n++;
+    });
+  });
+  while(rows.length && rows[rows.length-1]===null) rows.pop();
+  return rows;
+}
+function pubHTML(kind, dev, interactive){
+  const R=PUB_RULES[kind+'-'+dev];
+  return pubLayout(kind, dev).map(r=>{
+    if(r===null) return '<p><br></p>';
+    return '<p>'+r.map(sg=>{
+      let t=esc(sg.t);
+      if(sg.tags) return t;
+      if(sg.em) t = (R.emphCss && !sg.head) ? `<span style="${R.emphCss}"><b>${t}</b></span>` : `<b>${t}</b>`;
+      return (interactive && sg.k) ? `<span class="pub-s${sg.em?' on':''}" data-k="${esc(sg.k)}" onclick="pubToggle('${kind}',this.dataset.k)">${t}</span>` : t;
+    }).join('')+'</p>';
   }).join('');
-  paper.innerHTML=`<div class="brunch-h1" style="font-size:26px;text-align:left">${esc(data.h1)}</div><div class="brunch-rule" style="margin:14px 0 20px 0"></div><div class="brunch-body">${body}</div>${emphHTML(pickEmphBlog(data.blocks))}`;
 }
-function blogText(){
-  const data=buildBlog(); if(!data) return null;
-  const lines=[data.h1,''];
-  data.blocks.forEach(b=>{
-    if(b.type==='img'){ lines.push(b.cap?`[사진: ${b.cap}]`:'[사진]',''); return; }
-    if(b.type==='h2'){ lines.push('', strip(b.html), ''); return; }
-    if(b.type==='h3'){ lines.push('▶ '+strip(b.html)); return; }
-    if(b.type==='who'){ lines.push(strip(b.html)); return; }
-    if(b.type==='tags'){ lines.push('', strip(b.html)); return; }
-    lines.push(strip(b.html), '');
-  });
-  emphLines(pickEmphBlog(data.blocks)).forEach(l=>lines.push(l));
-  return lines.join('\n');
+function pubText(kind, dev){ return pubLayout(kind, dev).map(r=> r===null ? '' : r.map(sg=>sg.t).join('')).join('\n'); }
+function pubToggle(kind, k){ const st=pubState[kind]; if(!st.emph) st.emph=new Set(); if(st.emph.has(k)) st.emph.delete(k); else st.emph.add(k); pubRefresh(kind); }
+function pubSetDev(kind, dev){ pubState[kind].dev=dev; pubRefresh(kind); }
+function pubRefresh(kind){ const el=document.getElementById('pubPrev-'+kind); if(el) el.outerHTML=pubPanelHTML(kind); }
+function pubPanelHTML(kind){
+  const st=pubState[kind]; if(!st.emph) pubResetEmph(kind);
+  const tab=dev=>`<button class="pub-tab${st.dev===dev?' on':''}" onclick="pubSetDev('${kind}','${dev}')">${PUB_RULES[kind+'-'+dev].label}</button>`;
+  return `<div id="pubPrev-${kind}">
+    <div class="pub-tabs">${tab('m')}${tab('pc')}<span class="pub-hint">문장을 누르면 강조(굵게) 켜기/끄기</span></div>
+    <div class="pub-paper ${st.dev==='m'?'mob':'pc'}">${pubHTML(kind, st.dev, true)}</div>
+    <div class="pub-btns"><button class="btn btn-primary" onclick="pubCopy('${kind}','m')">📱 모바일용 복사</button><button class="btn btn-primary" onclick="pubCopy('${kind}','pc')">💻 PC용 복사</button></div>
+  </div>`;
 }
-function copyBlogPub(){
-  const text=aiText.blog || blogText();
-  if(!text){ toast('복사할 내용이 없어요'); return; }
-  navigator.clipboard.writeText(text).then(()=>toast('블로그 글이 복사됐어요 📋'), ()=>{
-    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('복사됐어요 📋'); }catch(e){ toast('복사 실패'); } document.body.removeChild(ta);
-  });
+async function copyRich(html, text, okMsg){
+  const doc=`<meta charset="utf-8"><div>${html}</div>`;
+  try{
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([doc],{type:'text/html'}), 'text/plain':new Blob([text],{type:'text/plain'})})]);
+      toast(okMsg); return;
+    }
+  }catch(e){}
+  // 예비: 화면 밖 편집 영역을 선택해서 복사(서식 유지)
+  const div=document.createElement('div'); div.contentEditable='true'; div.style.cssText='position:fixed;left:-9999px;top:0;white-space:normal;'; div.innerHTML=html; document.body.appendChild(div);
+  const r=document.createRange(); r.selectNodeContents(div); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  sel.removeAllRanges(); div.remove();
+  if(ok) toast(okMsg); else copyText(text, okMsg);
+}
+function pubCopy(kind, dev){
+  if(kind==='brunch' && !brunchParts){ toast('복사할 내용이 없어요'); return; }
+  if(kind==='blog' && !blogData){ toast('복사할 내용이 없어요'); return; }
+  pubState[kind].dev=dev; pubRefresh(kind);
+  copyRich(pubHTML(kind, dev, false), pubText(kind, dev), `${PUB_RULES[kind+'-'+dev].label}용 본문을 복사했어요 📋 붙여넣고 저장만 하세요`);
 }
 
 /* ══════════════════ SETTINGS ══════════════════ */
@@ -7533,6 +7686,6 @@ if('serviceWorker' in navigator){ window.addEventListener('load', ()=>{ navigato
   </div>
 </div>
 
-<div id="buildStamp" style="position:fixed;left:8px;bottom:8px;z-index:9999;font-size:10px;line-height:1;color:rgba(120,120,140,.78);background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);border-radius:8px;padding:4px 7px;pointer-events:none;font-family:-apple-system,system-ui,sans-serif;">빌드 11-28 · 일기 달력 월간보기</div>
+<div id="buildStamp" style="position:fixed;left:8px;bottom:8px;z-index:9999;font-size:10px;line-height:1;color:rgba(120,120,140,.78);background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);border-radius:8px;padding:4px 7px;pointer-events:none;font-family:-apple-system,system-ui,sans-serif;">빌드 12-02 · 브런치·블로그 복붙 발행(모바일/PC)</div>
 </body>
 </html>
