@@ -1719,7 +1719,10 @@ const CITIES = {
   munich:   { name:'뮌헨', en:'Munich', flag:'🍺', country:'독일',     ccy:'EUR', color:'#6B9E7A', cls:'munich',   lat:48.1351, lon:11.5820 },
   florence: { name:'피렌체', en:'Florence', flag:'🌸', country:'이탈리아', ccy:'EUR', color:'#D4735A', cls:'florence', lat:43.7696, lon:11.2558 },
   rome:     { name:'로마', en:'Rome',   flag:'🏛', country:'이탈리아', ccy:'EUR', color:'#B5832A', cls:'rome',     lat:41.9028, lon:12.4964 },
+  korea:    { name:'한국', en:'Korea',  flag:'🇰🇷', country:'대한민국', ccy:'KRW', color:'#4A8FD9', cls:'korea',    lat:37.4350, lon:127.0090 },
 };
+// korea는 여행 동선(CITY_ORDER)에 넣지 않음 — 일정/호텔/교통/커뮤니티 탭은 그대로 두고,
+// 귀국 후 국내 과학관·박물관 콘텐츠는 역사 스탬프투어의 "박물관 목록" 화면(MUSEUM_COUNTRY_GROUPS)으로만 노출
 const CITY_ORDER = ['london','paris','munich','florence','rome'];
 
 // route bar cities (incl. transit points)
@@ -5569,14 +5572,18 @@ const MUSEUMS = {
   accademia:{ key:'accademia', name:'아카데미아미술관', en:"Galleria dell'Accademia", city:'florence', country:'이탈리아', flag:'🇮🇹', icon:'🗿' },
   uffizi:   { key:'uffizi',   name:'우피치미술관',  en:'Uffizi Gallery',     city:'florence', country:'이탈리아', flag:'🇮🇹', icon:'🎨' },
   vatican:  { key:'vatican',  name:'바티칸미술관',  en:'Vatican Museums',    city:'rome',     country:'바티칸(세계에서 가장 작은 나라)', flag:'🇻🇦', icon:'⛪' },
+  'gwacheon-science': { key:'gwacheon-science', name:'국립과천과학관 과학탐구관', en:'Gwacheon National Science Museum — Science Exploration Hall',
+    city:'korea', country:'대한민국', flag:'🇰🇷', icon:'🌪' },
 };
-const MUSEUM_ORDER = ['british','greenwich','hpstudio','nhm','national','louvre','orsay','orangerie','orangerie-special','pisa','accademia','uffizi','vatican'];
+const MUSEUM_ORDER = ['british','greenwich','hpstudio','nhm','national','louvre','orsay','orangerie','orangerie-special','pisa','accademia','uffizi','vatican','gwacheon-science'];
 // 나라별 그룹(여행 동선 순서)
 const MUSEUM_COUNTRY_GROUPS = [
   { country:'영국',   flag:'🇬🇧', museums:['british','greenwich','hpstudio','nhm','national'] },
   { country:'프랑스', flag:'🇫🇷', museums:['louvre','orsay','orangerie','orangerie-special'] },
   { country:'이탈리아', flag:'🇮🇹', museums:['pisa','accademia','uffizi'] },
   { country:'바티칸',  flag:'🇻🇦', museums:['vatican'] },
+  // 귀국 후 국내 과학관·박물관 — CITY_ORDER(여행 동선)와 무관하게 이 목록으로만 노출
+  { country:'대한민국', flag:'🇰🇷', museums:['gwacheon-science'] },
 ];
 const PERIOD_CAT_ORDER = ['ancient','medieval','modern','contemporary'];
 const PERIOD_CAT_LABEL = { ancient:'🏺 고대', medieval:'🏰 중세', modern:'🖼 근대 (르네상스~20세기 초)', contemporary:'🌆 현대' };
@@ -5925,6 +5932,34 @@ const HISTORY_SITES = [
     sig:'전통을 깬 <b>파격</b>으로 근대 미술의 시작을 알림 — 「19세기 근대 미술·인상주의의 전조」와 연결돼요.',
     kid:'옷을 갖춰 입은 두 신사와 벌거벗은 여인이 숲속에서 소풍을 즐기는 그림이야. 신화 속 인물이 아니라 「평범한 파리 사람」을 이렇게 그린 게 당시엔 너무 파격적이어서 큰 소동이 났어! 공식 전시회(살롱)에서 거절당했지만, 오히려 이 그림 때문에 「낙선전」이라는 새로운 전시가 열렸고, 이후 인상주의 화가들에게 큰 영향을 줬지. 미술의 규칙을 깨는 게 얼마나 큰 사건이 될 수 있는지 보여주는 그림이야.',
     quiz:[{q:'이 그림이 처음 발표됐을 때 있었던 일은?', opts:['큰 인기로 바로 팔렸다','파격적이라 큰 소동이 났다','아무도 관심 없었다'], a:1, why:'전통을 깬 파격적인 그림이라 공식 전시회에서 거절당하는 등 큰 소동이 났어.'}] },
+
+  /* ════════ 🌪 국립과천과학관 과학탐구관 — 지구과학(고기압·저기압) 미션카드 4개 ════════
+     ※ 국립과천과학관 공식 「과학탐구관 전시해설서(탐구학습서)」 PDF(실제 전시물 체험방법·"아하! 그렇구나"·"더 알아보기" 본문)를 그대로 참고해 구성.
+        인터넷 검색이 아니라 박물관이 직접 배포하는 교육자료 원문 기준이라 source URL 대신 note로 출처를 밝힘. */
+  { id:'gwacheon-air-weight', city:'korea', order:900, era:'과학탐구관 2관 「공기」· 고기압·저기압 미션', missionNo:1,
+    name:'공기도 무게가 있을까?', by:'공을 저울에 올려 무게 재보기 전시물', place:'국립과천과학관 과학탐구관 2관', emoji:'⚖️', museum:'gwacheon-science', periodCat:'contemporary',
+    kid:'공기는 눈에 안 보이지만 분명히 무게가 있어. 지금 네 양어깨를 누르고 있는 공기의 무게를 다 더하면 약 8000kg이나 돼! 그런데도 하나도 안 무겁게 느껴지는 건, 몸 안에서도 똑같은 세기로 밀어내고 있어서 서로 상쇄되기 때문이야. 공기의 압력을 "기압"이라고 부르고, 단위는 hPa(헥토파스칼)을 써. 1643년 이탈리아의 토리첼리가 이 기압을 처음 측정하는 방법을 찾아냈어.',
+    tip:'전시물에서 바람을 넣기 전/후 공의 무게를 저울로 직접 비교해 봐 — 공기가 들어간 만큼 더 무거워지는 걸 숫자로 확인할 수 있어. 높이 올라갈수록 공기가 희박해져서 기압이 낮아지는데, 고도 100m마다 약 11.7hPa씩 떨어져. 그래서 1500~3000m 이상 높은 산에 오르면 공기가 부족해 고산병에 걸리기도 해. 해수면의 기압(1기압)은 물 10m 깊이의 수압과 같은 세기야.',
+    photoMission:'전시물에서 바람 넣기 전/후 공 무게 직접 비교해 숫자로 적어보기',
+    note:'국립과천과학관 「과학탐구관 전시해설서」(2. 공기 2-1 "공기도 무게가 있을까?") 공식 교육자료 기반.' },
+  { id:'gwacheon-coriolis', city:'korea', order:901, era:'과학탐구관 2관 「공기」· 고기압·저기압 미션', missionNo:2,
+    name:'전향력이란 뭘까?', by:'회전하는 테이블 위에 공·링 굴려보기 전시물', place:'국립과천과학관 과학탐구관 2관', emoji:'🌀', museum:'gwacheon-science', periodCat:'contemporary',
+    kid:'지구는 자전하고 있어서, 정지한 곳에서는 똑바로 가는 공도 회전하는 테이블 위에서는 휘어져 보여. 이렇게 지구 자전 때문에 생기는 "휘어 보이는 힘"을 전향력(코리올리 힘)이라고 해. 1835년 프랑스 과학자 가스파르 귀스타브 코리올리가 밝혀냈어. 북반구에서는 오른쪽으로, 남반구에서는 왼쪽으로 휘어져. 진짜로 밀어내는 힘이 있는 게 아니라, 회전하는 지구 위에서 보기 때문에 생기는 "가상의 힘"이라는 게 신기한 점이야.',
+    tip:'바로 이 전향력 때문에 지구에는 고기압대·저기압대가 띠 모양으로 생겨. 적도의 뜨거운 공기는 위로 올라가 극지방 쪽으로 흐르고, 차가운 극지방 공기는 가라앉아 적도 쪽으로 흐르는데, 전향력이 이 흐름을 휘게 만들어서 해들리 순환·페렐 순환·극 순환, 이렇게 3개의 공기 순환이 생겨. 그 결과 위도 30도 부근에는 공기가 가라앉는 "아열대 고압대"(건조하고 맑아서 사하라·호주 같은 대규모 사막이 생겨)가, 위도 60도 부근에는 "고위도 저압대"(찬 공기와 만나 비가 많이 오는 한대전선)가 만들어져.',
+    photoMission:'회전판을 멈춘 상태/돌린 상태에서 공을 굴려 휘어지는 정도를 비교해 사진 찍기',
+    note:'국립과천과학관 「과학탐구관 전시해설서」(2. 공기 2-2 "전향력이란 뭘까?" 및 "더 알아보기: 코리올리 효과와 대기 대순환") 공식 교육자료 기반.' },
+  { id:'gwacheon-tornado', city:'korea', order:902, era:'과학탐구관 2관 「공기」· 고기압·저기압 미션', missionNo:3,
+    name:'엄청난 토네이도', by:'토네이도 체험탑 전시물', place:'국립과천과학관 과학탐구관 2관', emoji:'🌪', museum:'gwacheon-science', periodCat:'contemporary',
+    kid:'토네이도(트위스터)는 우리말로 "용오름"이라고 불러. 먹구름(적란운)이 땅까지 길게 이어진 깔때기 모양의 거대한 소용돌이야. 중심부의 바람 속도는 초속 100~200m나 돼 — 자동차도 날려버릴 만큼 강력하지! 미국 중부에서 자주 발생하고, 우리나라는 드물지만 울릉도 부근 바다에서 간혹 생기기도 해.',
+    tip:'토네이도는 "성질이 다른 두 공기 덩어리", 즉 따뜻하고 불안정한 온대 저기압과 차갑고 강력한 한랭전선이 만나면서 생겨나. 따뜻한 공기가 갑자기 세차게 위로 솟구치면서 회전하는 힘이 생기고, 수직으로 시속 300km에 이르는 거센 소용돌이가 만들어지는 거야. 바다 위에서 생기면 "water-spout(물기둥)", 육지에서 생기면 "land-spout"라고 구분해서 부르기도 해.',
+    photoMission:'전시물의 토네이도 소용돌이를 좌우로 조절해 보며 세기가 달라지는 모습 관찰하고 사진 찍기',
+    note:'국립과천과학관 「과학탐구관 전시해설서」(2. 공기 2-2 "엄청난 토네이도") 공식 교육자료 기반.' },
+  { id:'gwacheon-dust-wind', city:'korea', order:903, era:'과학탐구관 2관 「공기」· 고기압·저기압 미션', missionNo:4,
+    name:'미세먼지, 바람에 실려온 먼지일까?', by:'우리나라 주변 대기 상황 돔 영상 전시물', place:'국립과천과학관 과학탐구관 2관', emoji:'🌫', museum:'gwacheon-science', periodCat:'contemporary',
+    kid:'우리나라는 북위 33~43도에 자리잡고 있어서 서쪽에서 동쪽으로 부는 "편서풍"의 영향을 받아. 그래서 일기예보 위성 사진을 보면 구름이 항상 우리나라의 서쪽에서 동쪽으로 이동하는 걸 볼 수 있어. 환경부 자료에 따르면 우리나라 미세먼지의 원인은 중국 등 국외에서 날아온 게 51.7%, 국내에서 발생한 게 30.3%, 기후변화 등이 복합적으로 작용한 게 18.1%야.',
+    tip:'최근 20년 동안 지구 기온이 0.5도 올랐는데, 적도와 극지방의 온도 차이가 점점 줄어들면 공기를 순환시키는 대류 현상이 약해져. 그러면 바람과 비가 공기를 잘 섞어주지 못하고 한곳에 머무르는 "대기정체(air stagnation)" 현상이 자주 일어나서, 미세먼지 같은 오염물질이 잘 빠져나가지 못하고 쌓이게 돼.',
+    photoMission:'돔 영상에서 우리나라 주변 구름이 움직이는 방향(서→동) 관찰하고 적어보기',
+    note:'국립과천과학관 「과학탐구관 전시해설서」(2. 공기 2-2 "미세먼지, 바람에 실려온 먼지일까?") 공식 교육자료 기반. 미세먼지 원인 비율 출처: 환경부.' },
 ];
 
 /* ── 진행/집계 유틸 ── */
