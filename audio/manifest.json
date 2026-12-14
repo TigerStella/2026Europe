@@ -301,5 +301,15 @@
     "audio/pisa/pisa-baptistery_2.mp3",
     "audio/pisa/pisa-camposanto_1.mp3",
     "audio/pisa/pisa-camposanto_2.mp3"
+  ],
+  "gwacheon-science": [
+    "audio/gwacheon-science/gwacheon-air-weight_1.mp3",
+    "audio/gwacheon-science/gwacheon-air-weight_2.mp3",
+    "audio/gwacheon-science/gwacheon-coriolis_1.mp3",
+    "audio/gwacheon-science/gwacheon-coriolis_2.mp3",
+    "audio/gwacheon-science/gwacheon-tornado_1.mp3",
+    "audio/gwacheon-science/gwacheon-tornado_2.mp3",
+    "audio/gwacheon-science/gwacheon-dust-wind_1.mp3",
+    "audio/gwacheon-science/gwacheon-dust-wind_2.mp3"
   ]
 }
